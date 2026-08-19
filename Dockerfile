@@ -22,8 +22,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application files
 COPY . .
 
-# Ensure data and models directories exist and pre-bootstrap
-RUN python -m src.data_loader && python -m src.model_trainer
 
 # Expose server port
 EXPOSE 5000
