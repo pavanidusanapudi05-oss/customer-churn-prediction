@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}Single Customer Churn Predictor | ChurnIQ{% endblock %}
+{% block header_title %}Single Customer Churn Predictor{% endblock %}
+{% block header_subtitle %}Evaluate customer churn probability, risk severity tier, and tailored retention tactics{% endblock %}
+
+{% block content %}
+<!-- Quick Scenario Presets Banner -->
+<div class="glass-card p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-indigo-500/20">
+    <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+        <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+        <span>Quick Presets:</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="loadPreset('high_risk')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-medium transition-all flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> High-Risk Newbie
+        </button>
+        <button type="button" onclick="loadPreset('medium_risk')" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-medium transition-all flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Medium-Risk Senior
+        </button>
+        <button type="button" onclick="loadPreset('loyal_customer')" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium transition-all flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Loyal Long-Term
+        </button>
+        <button type="button" onclick="resetForm()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs font-medium border border-slate-700 transition-all flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+        </button>
+    </div>
+</div>
+
+<!-- Main Grid: Input Form (Left) & Prediction Output (Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Input Form Column (7 Cols) -->
+    <div class="lg:col-span-7 space-y-6">
+        <form id="prediction-form" class="space-y-6">
+            
+            <!-- Section 1: Demographics -->
+            <div class="glass-card p-5 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-white tracking-tight">1. Customer Demographics</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Gender</label>
+                        <select name="gender" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Senior Citizen (Age 65+)</label>
+                        <select name="SeniorCitizen" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="0">No (Age &lt; 65)</option>
+                            <option value="1">Yes (Age 65+)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Partner</label>
+                        <select name="Partner" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Dependents</label>
+                        <select name="Dependents" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Subscribed Services -->
+            <div class="glass-card p-5 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-white tracking-tight">2. Telecommunication & Digital Services</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Phone Service</label>
+                        <select name="PhoneService" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Multiple Lines</label>
+                        <select name="MultipleLines" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No phone service">No phone service</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Internet Service</label>
+                        <select name="InternetService" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Fiber optic">Fiber optic</option>
+                            <option value="DSL">DSL</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Online Security</label>
+                        <select name="OnlineSecurity" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Online Backup</label>
+                        <select name="OnlineBackup" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Device Protection</label>
+                        <select name="DeviceProtection" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Tech Support</label>
+                        <select name="TechSupport" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Streaming TV</label>
+                        <select name="StreamingTV" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Streaming Movies</label>
+                        <select name="StreamingMovies" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                            <option value="No internet service">No internet service</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Contract & Billing Details -->
+            <div class="glass-card p-5 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-white tracking-tight">3. Contract Terms & Billing</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-slate-300 font-medium">Customer Tenure (Months)</label>
+                            <span id="tenure-val-display" class="font-mono font-bold text-indigo-400 text-xs">6 Months</span>
+                        </div>
+                        <input type="range" name="tenure" id="tenure-slider" min="1" max="72" value="6" 
+                               class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Contract Term</label>
+                        <select name="Contract" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Month-to-month">Month-to-month</option>
+                            <option value="One year">One year</option>
+                            <option value="Two year">Two year</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Paperless Billing</label>
+                        <select name="PaperlessBilling" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Payment Method</label>
+                        <select name="PaymentMethod" class="w-full form-input-custom px-3 py-2 text-xs">
+                            <option value="Electronic check">Electronic check</option>
+                            <option value="Mailed check">Mailed check</option>
+                            <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                            <option value="Credit card (automatic)">Credit card (automatic)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Monthly Charges ($)</label>
+                        <input type="number" name="MonthlyCharges" id="monthly-charges-input" step="0.25" min="18" max="150" value="85.50" 
+                               class="w-full form-input-custom px-3 py-2 text-xs font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-300 font-medium mb-1.5">Total Cumulative Charges ($)</label>
+                        <input type="number" name="TotalCharges" id="total-charges-input" step="1.0" min="18" value="513.00" 
+                               class="w-full form-input-custom px-3 py-2 text-xs font-mono">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="predict-submit-btn" 
+                    class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Analyze Customer & Predict Churn</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Output Analysis Column (5 Cols) -->
+    <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Loading Indicator -->
+        <div id="predict-loading" class="glass-card p-12 text-center hidden">
+            <div class="inline-block w-10 h-10 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin"></div>
+            <p class="mt-4 text-xs font-medium text-slate-300">Running machine learning inference...</p>
+        </div>
+
+        <!-- Initial Placeholder State -->
+        <div id="predict-placeholder" class="glass-card p-8 text-center border-dashed border-slate-700 flex flex-col items-center justify-center min-h-[400px]">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4">
+                <i data-lucide="shield-check" class="w-8 h-8"></i>
+            </div>
+            <h4 class="text-sm font-bold text-white">Awaiting Customer Input</h4>
+            <p class="text-xs text-slate-400 mt-2 max-w-xs">
+                Fill in customer demographics, services, and billing details on the left or choose a preset to generate instant risk probability and actionable retention strategies.
+            </p>
+        </div>
+
+        <!-- Prediction Result Container -->
+        <div id="predict-result" class="space-y-6 hidden">
+            
+            <!-- Result Main Card -->
+            <div class="glass-card p-6 border-indigo-500/30 relative overflow-hidden" id="risk-card-border">
+                
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Prediction Verdict</span>
+                    <span id="risk-badge" class="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
+                        <!-- Injected via JS -->
+                    </span>
+                </div>
+
+                <!-- Prediction Large Text & Gauge -->
+                <div class="mt-5 flex items-center justify-between">
+                    <div>
+                        <h3 id="verdict-text" class="text-2xl font-extrabold text-white tracking-tight">Likely to Churn</h3>
+                        <p class="text-xs text-slate-400 mt-1">Based on ML ensemble analysis</p>
+                    </div>
+
+                    <!-- Circular / Radial Probability Display -->
+                    <div class="relative w-20 h-20 flex items-center justify-center">
+                        <svg class="w-20 h-20 transform -rotate-90">
+                            <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="transparent" />
+                            <circle id="gauge-circle-elem" cx="40" cy="40" r="32" stroke="#f43f5e" stroke-width="6" fill="transparent"
+                                    stroke-dasharray="201.06" stroke-dashoffset="50" stroke-linecap="round" class="gauge-circle" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="gauge-prob-val" class="text-base font-extrabold font-mono text-white">78.5%</span>
+                            <span class="text-[9px] uppercase tracking-wider text-slate-400">Prob</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Probability Breakdown Bar -->
+                <div class="mt-6">
+                    <div class="flex justify-between text-xs font-medium mb-1.5">
+                        <span class="text-rose-400">Churn Risk: <strong id="bar-churn-val" class="font-mono">78.5%</strong></span>
+                        <span class="text-emerald-400">Retention: <strong id="bar-retain-val" class="font-mono">21.5%</strong></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
+                        <div id="bar-churn-fill" class="bg-rose-500 h-full transition-all duration-700" style="width: 78.5%"></div>
+                        <div id="bar-retain-fill" class="bg-emerald-500 h-full transition-all duration-700" style="width: 21.5%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Risk Factors Attribution List -->
+            <div class="glass-card p-5 space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="crosshair" class="w-4 h-4 text-indigo-400"></i> Key Driving Risk Factors
+                </h4>
+                <div id="risk-factors-list" class="space-y-2 text-xs">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Tailored Retention Recommendations -->
+            <div class="glass-card p-5 space-y-3 border-emerald-500/20 bg-emerald-950/10">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400"></i> Recommended Retention Tactics
+                </h4>
+                <div id="retention-recs-list" class="space-y-2.5 text-xs">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Action Button: Open in Simulator -->
+            <button type="button" id="transfer-to-sim-btn" class="w-full py-2.5 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all flex items-center justify-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i>
+                <span>Simulate Retention Interventions on this Customer</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Machine Learning Model Benchmarks | ChurnIQ{% endblock %}
+{% block header_title %}Machine Learning Model Benchmarks{% endblock %}
+{% block header_subtitle %}Comparative evaluation metrics, ROC curves, confusion matrix, and feature importances{% endblock %}
+
+{% block content %}
+<!-- Top Row: Best Model Champion Banner -->
+<div class="glass-card p-6 border-indigo-500/30 bg-gradient-to-r from-slate-900/90 via-indigo-950/30 to-slate-900/90">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-600/30 shrink-0">
+                <i data-lucide="trophy" class="w-7 h-7 text-white"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30 font-bold">Selected Production Model</span>
+                    <span class="text-xs text-slate-400">Stratified 80/20 Benchmark</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-white mt-1">{{ metrics.best_model_name }}</h3>
+                <p class="text-xs text-slate-300 mt-0.5">Optimized for maximum ROC-AUC discrimination and balanced recall on minority churn class.</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 text-center sm:text-left">
+            <div class="bg-slate-900/80 px-4 py-2.5 rounded-xl border border-slate-800">
+                <span class="text-[10px] uppercase text-slate-400">ROC-AUC</span>
+                <div class="text-xl font-extrabold font-mono text-indigo-400">{{ metrics.best_metrics.roc_auc }}%</div>
+            </div>
+            <div class="bg-slate-900/80 px-4 py-2.5 rounded-xl border border-slate-800">
+                <span class="text-[10px] uppercase text-slate-400">Accuracy</span>
+                <div class="text-xl font-extrabold font-mono text-white">{{ metrics.best_metrics.accuracy }}%</div>
+            </div>
+            <div class="bg-slate-900/80 px-4 py-2.5 rounded-xl border border-slate-800">
+                <span class="text-[10px] uppercase text-slate-400">F1-Score</span>
+                <div class="text-xl font-extrabold font-mono text-emerald-400">{{ metrics.best_metrics.f1_score }}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Middle Section: Benchmark Comparison Table -->
+<div class="glass-card p-5 space-y-4">
+    <div class="flex items-center justify-between">
+        <div>
+            <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-400"></i> Multi-Algorithm Performance Matrix
+            </h3>
+            <p class="text-xs text-slate-400">Standardized evaluation across 5 distinct classification architectures</p>
+        </div>
+        <span class="text-xs text-slate-400 font-mono">Test Samples: {{ metrics.test_sample_size }}</span>
+    </div>
+
+    <div class="overflow-x-auto rounded-lg border border-slate-800">
+        <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900/80 text-slate-400 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <tr>
+                    <th class="p-3">Algorithm</th>
+                    <th class="p-3">ROC-AUC</th>
+                    <th class="p-3">Accuracy</th>
+                    <th class="p-3">Precision</th>
+                    <th class="p-3">Recall</th>
+                    <th class="p-3">F1-Score</th>
+                    <th class="p-3">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 font-mono">
+                {% for name, m in metrics.all_models.items() %}
+                <tr class="hover:bg-slate-800/40 transition-colors {% if name == metrics.best_model_name %}bg-indigo-950/20 font-semibold{% endif %}">
+                    <td class="p-3 font-sans text-white flex items-center gap-2">
+                        {% if name == metrics.best_model_name %}
+                            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        {% else %}
+                            <i data-lucide="circle" class="w-3.5 h-3.5 text-slate-600 shrink-0"></i>
+                        {% endif %}
+                        <span>{{ name }}</span>
+                    </td>
+                    <td class="p-3 text-indigo-400 font-bold">{{ m.roc_auc }}%</td>
+                    <td class="p-3">{{ m.accuracy }}%</td>
+                    <td class="p-3">{{ m.precision }}%</td>
+                    <td class="p-3">{{ m.recall }}%</td>
+                    <td class="p-3 text-emerald-400">{{ m.f1_score }}%</td>
+                    <td class="p-3 font-sans">
+                        {% if name == metrics.best_model_name %}
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Active</span>
+                        {% else %}
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-800 text-slate-400 border border-slate-700">Candidate</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Bottom Row: Visual Plots Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- ROC Curves Comparison Chart (6 Cols) -->
+    <div class="lg:col-span-6 glass-card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-cyan-400"></i> Multi-Model ROC Curves
+                </h3>
+                <p class="text-xs text-slate-400">True Positive Rate vs False Positive Rate across decision thresholds</p>
+            </div>
+            <span class="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Higher is Better</span>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="rocCurvesChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Feature Importance Bar Chart (6 Cols) -->
+    <div class="lg:col-span-6 glass-card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i> Global Feature Importance
+                </h3>
+                <p class="text-xs text-slate-400">Top variables influencing churn prediction model decisions</p>
+            </div>
+            <span class="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">Weights</span>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="featureImportanceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Confusion Matrix Card -->
+<div class="glass-card p-5 space-y-4">
+    <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+        <i data-lucide="grid" class="w-4 h-4 text-emerald-400"></i> Confusion Matrix: {{ metrics.best_model_name }}
+    </h3>
+    
+    {% set cm = metrics.best_metrics.confusion_matrix %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-center">
+        <!-- True Negative -->
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase text-emerald-400 font-bold">True Negatives (TN)</span>
+            <div class="text-2xl font-extrabold font-mono text-white mt-1">{{ cm[0][0] }}</div>
+            <p class="text-[10px] text-slate-400 mt-1">Correctly identified retained customers</p>
+        </div>
+
+        <!-- False Positive -->
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase text-amber-400 font-bold">False Positives (FP)</span>
+            <div class="text-2xl font-extrabold font-mono text-amber-400 mt-1">{{ cm[0][1] }}</div>
+            <p class="text-[10px] text-slate-400 mt-1">Retained customers flagged as churners</p>
+        </div>
+
+        <!-- False Negative -->
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase text-rose-400 font-bold">False Negatives (FN)</span>
+            <div class="text-2xl font-extrabold font-mono text-rose-400 mt-1">{{ cm[1][0] }}</div>
+            <p class="text-[10px] text-slate-400 mt-1">Churned customers missed by model</p>
+        </div>
+
+        <!-- True Positive -->
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <span class="text-[10px] uppercase text-indigo-400 font-bold">True Positives (TP)</span>
+            <div class="text-2xl font-extrabold font-mono text-indigo-400 mt-1">{{ cm[1][1] }}</div>
+            <p class="text-[10px] text-slate-400 mt-1">Correctly flagged churning customers</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const modelsData = {{ metrics | tojson }};
+    const featureImportanceData = {{ feature_importance | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/models.js') }}"></script>
+{% endblock %}

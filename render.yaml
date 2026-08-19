@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: churn-prediction-platform
+    env: python
+    buildCommand: "pip install -r requirements.txt && python -m src.data_loader && python -m src.model_trainer"
+    startCommand: "gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 120 app:app"
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true

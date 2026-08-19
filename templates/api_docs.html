@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}REST API Documentation & Playground | ChurnIQ{% endblock %}
+{% block header_title %}REST API Documentation & Playground{% endblock %}
+{% block header_subtitle %}Integrate programmatic customer churn predictions into CRM and ERP pipelines{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    
+    <!-- API Overview Card -->
+    <div class="glass-card p-6 border-indigo-500/20">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-5 h-5 text-indigo-400"></i> Developer API Gateway
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                    Base URL: <code class="bg-slate-900 px-2 py-0.5 rounded text-indigo-300 font-mono text-xs">http://localhost:5000</code> or your deployed domain
+                </p>
+            </div>
+            <a href="/health" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> GET /health
+            </a>
+        </div>
+    </div>
+
+    <!-- Endpoint 1: Single Prediction -->
+    <div class="glass-card p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded bg-indigo-600/20 text-indigo-300 font-mono text-xs font-bold border border-indigo-500/30">POST</span>
+                <span class="font-mono text-sm text-white font-semibold">/api/predict</span>
+            </div>
+            <span class="text-xs text-slate-400">JSON Payload</span>
+        </div>
+
+        <p class="text-xs text-slate-300">
+            Computes real-time churn probability, categorical risk tier, key contributing factors, and personalized retention action recommendations.
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Sample Request Body -->
+            <div class="space-y-1.5">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Example Request Body (JSON)</span>
+                <pre class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-[11px] font-mono text-indigo-300 overflow-x-auto"><code>{
+  "gender": "Female",
+  "SeniorCitizen": 0,
+  "Partner": "No",
+  "Dependents": "No",
+  "tenure": 2,
+  "PhoneService": "Yes",
+  "MultipleLines": "No",
+  "InternetService": "Fiber optic",
+  "OnlineSecurity": "No",
+  "OnlineBackup": "No",
+  "DeviceProtection": "No",
+  "TechSupport": "No",
+  "StreamingTV": "Yes",
+  "StreamingMovies": "Yes",
+  "Contract": "Month-to-month",
+  "PaperlessBilling": "Yes",
+  "PaymentMethod": "Electronic check",
+  "MonthlyCharges": 94.80,
+  "TotalCharges": 189.60
+}</code></pre>
+            </div>
+
+            <!-- Sample Response -->
+            <div class="space-y-1.5">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Example Response (JSON)</span>
+                <pre class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto"><code>{
+  "success": true,
+  "data": {
+    "churn_prediction": "Likely to Churn",
+    "churn_probability": 78.5,
+    "retention_probability": 21.5,
+    "risk_level": "Critical",
+    "risk_factors": [
+      {
+        "factor": "Month-to-Month Contract",
+        "impact": "High Risk (+)"
+      }
+    ],
+    "retention_recommendations": [
+      {
+        "action": "Contract Upgrade Incentive",
+        "priority": "Urgent"
+      }
+    ]
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Live Sandbox Test Button -->
+        <div class="pt-2 flex items-center justify-between">
+            <button type="button" onclick="testLivePredict()" id="btn-test-predict" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-2">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Test Endpoint Live
+            </button>
+            <div id="predict-test-output" class="text-xs font-mono text-slate-400 hidden"></div>
+        </div>
+    </div>
+
+    <!-- Endpoint 2: Batch Prediction -->
+    <div class="glass-card p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded bg-indigo-600/20 text-indigo-300 font-mono text-xs font-bold border border-indigo-500/30">POST</span>
+                <span class="font-mono text-sm text-white font-semibold">/api/batch-predict</span>
+            </div>
+            <span class="text-xs text-slate-400">Multipart CSV or JSON Array</span>
+        </div>
+
+        <p class="text-xs text-slate-300">
+            Accepts multipart CSV file upload or JSON array of customer objects. Returns aggregate churn statistics and enriched records.
+        </p>
+
+        <!-- Sample cURL -->
+        <div class="space-y-1.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Example cURL Request</span>
+            <pre class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto"><code>curl -X POST http://localhost:5000/api/batch-predict \
+  -F "file=@customers.csv"</code></pre>
+        </div>
+    </div>
+
+    <!-- Endpoint 3: What-If Simulation -->
+    <div class="glass-card p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded bg-indigo-600/20 text-indigo-300 font-mono text-xs font-bold border border-indigo-500/30">POST</span>
+                <span class="font-mono text-sm text-white font-semibold">/api/simulate</span>
+            </div>
+            <span class="text-xs text-slate-400">Baseline vs Modified JSON</span>
+        </div>
+
+        <p class="text-xs text-slate-300">
+            Computes risk probability deltas and financial lifetime value preserved between baseline customer profile and proposed retention bundle.
+        </p>
+    </div>
+
+    <!-- Endpoint 4: Model Metrics & Health -->
+    <div class="glass-card p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded bg-emerald-600/20 text-emerald-300 font-mono text-xs font-bold border border-emerald-500/30">GET</span>
+                <span class="font-mono text-sm text-white font-semibold">/api/metrics</span>
+            </div>
+            <span class="text-xs text-slate-400">Model Benchmarks</span>
+        </div>
+
+        <p class="text-xs text-slate-300">
+            Returns complete performance metrics (Accuracy, ROC-AUC, Precision, Recall, F1, Confusion Matrices, and Feature Importance rankings).
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function testLivePredict() {
+    const btn = document.getElementById('btn-test-predict');
+    const out = document.getElementById('predict-test-output');
+    btn.disabled = true;
+    out.classList.remove('hidden');
+    out.textContent = 'Executing test request...';
+
+    const testPayload = {
+        gender: "Female",
+        SeniorCitizen: 0,
+        Partner: "No",
+        Dependents: "No",
+        tenure: 3,
+        PhoneService: "Yes",
+        MultipleLines: "No",
+        InternetService: "Fiber optic",
+        OnlineSecurity: "No",
+        OnlineBackup: "No",
+        DeviceProtection: "No",
+        TechSupport: "No",
+        StreamingTV: "Yes",
+        StreamingMovies: "Yes",
+        Contract: "Month-to-month",
+        PaperlessBilling: "Yes",
+        PaymentMethod: "Electronic check",
+        MonthlyCharges: 92.50,
+        TotalCharges: 277.50
+    };
+
+    try {
+        const res = await fetch('/api/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(testPayload)
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        if (data.success) {
+            out.innerHTML = `<span class="text-emerald-400 font-bold">200 OK</span> → Result: <strong>${data.data.churn_prediction}</strong> (${data.data.churn_probability}% Churn Prob, Risk: <span class="text-rose-400 font-bold">${data.data.risk_level}</span>)`;
+        } else {
+            out.innerHTML = `<span class="text-rose-400 font-bold">Error</span>: ${data.error}`;
+        }
+    } catch (e) {
+        btn.disabled = false;
+        out.innerHTML = `<span class="text-rose-400 font-bold">Failed</span>: ${e.message}`;
+    }
+}
+</script>
+{% endblock %}

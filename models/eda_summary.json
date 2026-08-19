@@ -1,0 +1,128 @@
+{
+  "kpis": {
+    "total_customers": 7043,
+    "churn_count": 3372,
+    "retained_count": 3671,
+    "churn_rate": 47.88,
+    "retention_rate": 52.12,
+    "avg_monthly_charges": 78.94,
+    "total_monthly_revenue": 555952.34,
+    "monthly_revenue_at_risk": 289211.03,
+    "avg_tenure_months": 26.9
+  },
+  "charts": {
+    "contract": {
+      "labels": [
+        "Month-to-month",
+        "One year",
+        "Two year"
+      ],
+      "churn_rates": [
+        74.8,
+        26.5,
+        11.8
+      ],
+      "total_counts": [
+        3590,
+        1897,
+        1556
+      ]
+    },
+    "internet_service": {
+      "labels": [
+        "DSL",
+        "Fiber optic",
+        "No"
+      ],
+      "churn_rates": [
+        47.0,
+        59.7,
+        26.0
+      ]
+    },
+    "payment_method": {
+      "labels": [
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+        "Electronic check",
+        "Mailed check"
+      ],
+      "churn_rates": [
+        41.4,
+        45.7,
+        54.9,
+        45.8
+      ]
+    },
+    "tenure_cohorts": {
+      "labels": [
+        "0 - 12 Mos",
+        "13 - 24 Mos",
+        "25 - 48 Mos",
+        "49 - 72 Mos"
+      ],
+      "churned": [
+        1864,
+        814,
+        528,
+        166
+      ],
+      "retained": [
+        586,
+        771,
+        1123,
+        1191
+      ]
+    },
+    "monthly_charge_tiers": {
+      "labels": [
+        "<$35 (Budget)",
+        "$35-$70 (Basic)",
+        "$70-$90 (Standard)",
+        ">$90 (Premium)"
+      ],
+      "churn_rates": [
+        25.0,
+        36.3,
+        50.8,
+        56.8
+      ]
+    },
+    "service_impact": {
+      "tech_support": {
+        "labels": [
+          "No",
+          "No internet service",
+          "Yes"
+        ],
+        "churn_rates": [
+          56.5,
+          26.0,
+          50.4
+        ]
+      },
+      "online_security": {
+        "labels": [
+          "No",
+          "No internet service",
+          "Yes"
+        ],
+        "churn_rates": [
+          56.6,
+          26.0,
+          50.1
+        ]
+      }
+    },
+    "senior_citizen": {
+      "labels": [
+        "Non-Senior (Age < 65)",
+        "Senior Citizen (Age 65+)"
+      ],
+      "churn_rates": [
+        47.1,
+        52.1
+      ]
+    }
+  }
+}

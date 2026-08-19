@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Analytics Dashboard | ChurnIQ{% endblock %}
+{% block header_title %}Executive Analytics Dashboard{% endblock %}
+{% block header_subtitle %}Portfolio churn rate, customer lifetime cohorts, and risk drivers{% endblock %}
+
+{% block content %}
+<!-- Top Row: KPI Metric Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Card 1: Total Customer Base -->
+    <div class="glass-card p-5 relative overflow-hidden group">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Customers</span>
+            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center border border-blue-500/20">
+                <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-white font-mono" id="kpi-total-cust">{{ "{:,}".format(eda.kpis.total_customers) }}</span>
+            <span class="text-xs text-slate-400">active accounts</span>
+        </div>
+        <div class="mt-3 flex items-center text-xs text-slate-400 gap-1.5">
+            <span class="text-emerald-400 flex items-center font-medium">
+                <i data-lucide="check" class="w-3.5 h-3.5 mr-0.5"></i> {{ "{:,}".format(eda.kpis.retained_count) }} Retained
+            </span>
+            <span class="text-slate-600">•</span>
+            <span>{{ eda.kpis.retention_rate }}% Retention Rate</span>
+        </div>
+    </div>
+
+    <!-- Card 2: Overall Churn Rate -->
+    <div class="glass-card p-5 relative overflow-hidden group">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Churn Rate</span>
+            <div class="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20">
+                <i data-lucide="user-minus" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono">{{ eda.kpis.churn_rate }}%</span>
+            <span class="text-xs text-rose-300/80">({{ "{:,}".format(eda.kpis.churn_count) }} churned)</span>
+        </div>
+        <div class="mt-3 flex items-center text-xs text-slate-400 gap-1.5">
+            <span class="text-rose-400 font-medium flex items-center">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 mr-0.5"></i> High Attention
+            </span>
+            <span class="text-slate-600">•</span>
+            <span>Month-to-month primary driver</span>
+        </div>
+    </div>
+
+    <!-- Card 3: Monthly Revenue at Risk -->
+    <div class="glass-card p-5 relative overflow-hidden group">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Revenue at Risk</span>
+            <div class="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
+                <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono">${{ "{:,.2f}".format(eda.kpis.monthly_revenue_at_risk) }}</span>
+            <span class="text-xs text-slate-400">/mo</span>
+        </div>
+        <div class="mt-3 flex items-center text-xs text-slate-400 gap-1.5">
+            <span>Avg Customer ARPU:</span>
+            <span class="text-white font-mono font-medium">${{ eda.kpis.avg_monthly_charges }}/mo</span>
+        </div>
+    </div>
+
+    <!-- Card 4: Model ROC-AUC Score -->
+    <div class="glass-card p-5 relative overflow-hidden group">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Model Discrimination</span>
+            <div class="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center border border-indigo-500/20">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-extrabold text-indigo-400 font-mono">{{ metrics.best_metrics.roc_auc }}%</span>
+            <span class="text-xs text-slate-400">ROC-AUC</span>
+        </div>
+        <div class="mt-3 flex items-center text-xs text-slate-400 gap-1.5">
+            <span class="text-emerald-400 font-medium">{{ metrics.best_model_name }}</span>
+            <span class="text-slate-600">•</span>
+            <span>Accuracy {{ metrics.best_metrics.accuracy }}%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Middle Section: Visual Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Chart 1: Churn by Contract Type -->
+    <div class="glass-card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-indigo-400"></i> Churn Rate by Contract Commitment
+                </h3>
+                <p class="text-xs text-slate-400">Contract type is the #1 single predictor of customer retention</p>
+            </div>
+            <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Highest Impact</span>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="contractChurnChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 2: Tenure Cohort Retention vs Churn -->
+    <div class="glass-card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i> Tenure Cohort Distribution
+                </h3>
+                <p class="text-xs text-slate-400">Comparison of churned vs retained customer volumes by months active</p>
+            </div>
+            <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Lifecycle</span>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="tenureCohortChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 3: Churn by Payment Method -->
+    <div class="glass-card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i> Churn Rate by Payment Method
+                </h3>
+                <p class="text-xs text-slate-400">Electronic check friction vs automated payment retention</p>
+            </div>
+            <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Billing Friction</span>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="paymentMethodChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Chart 4: Internet Service & Support Pack Impact -->
+    <div class="glass-card p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    <i data-lucide="wifi" class="w-4 h-4 text-rose-400"></i> Churn Rate by Internet Technology
+                </h3>
+                <p class="text-xs text-slate-400">Fiber Optic vs DSL churn differentials and tech support protective effect</p>
+            </div>
+            <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Infrastructure</span>
+        </div>
+        <div class="relative h-64 w-full">
+            <canvas id="internetServiceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Section: Strategic Takeaways & Quick Actions -->
+<div class="glass-card p-6 border-indigo-500/20 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-indigo-950/30">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="lightbulb" class="w-5 h-5 text-amber-400"></i> Key Business Retention Insights
+            </h3>
+            <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-300">
+                <div class="flex items-start gap-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-400 mt-1 shrink-0"></span>
+                    <span><strong>Month-to-month contracts</strong> exhibit over 40% higher churn than 1 or 2-year commitments.</span>
+                </div>
+                <div class="flex items-start gap-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1 shrink-0"></span>
+                    <span><strong>Early-tenure customers (0-12 mos)</strong> require immediate onboarding check-ins to prevent early drop-off.</span>
+                </div>
+                <div class="flex items-start gap-2 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1 shrink-0"></span>
+                    <span><strong>Tech Support & Online Security</strong> bundles reduce customer churn probability by up to 28%.</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+            <a href="{{ url_for('predict_page') }}" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/30 flex items-center gap-1.5">
+                <i data-lucide="user-check" class="w-4 h-4"></i> Run Individual Prediction
+            </a>
+            <a href="{{ url_for('simulator_page') }}" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-4 h-4"></i> Open Simulator
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const edaData = {{ eda | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

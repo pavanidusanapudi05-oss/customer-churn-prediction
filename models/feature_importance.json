@@ -1,0 +1,77 @@
+[
+  {
+    "feature": "IsMonthToMonth",
+    "raw_name": "IsMonthToMonth",
+    "importance": 0.9233
+  },
+  {
+    "feature": "Contract Two year",
+    "raw_name": "Contract_Two year",
+    "importance": 0.7523
+  },
+  {
+    "feature": "tenure",
+    "raw_name": "tenure",
+    "importance": 0.7521
+  },
+  {
+    "feature": "PaymentMethod Electronic check",
+    "raw_name": "PaymentMethod_Electronic check",
+    "importance": 0.5639
+  },
+  {
+    "feature": "MonthlyCharges",
+    "raw_name": "MonthlyCharges",
+    "importance": 0.5179
+  },
+  {
+    "feature": "Contract Month-to-month",
+    "raw_name": "Contract_Month-to-month",
+    "importance": 0.4138
+  },
+  {
+    "feature": "InternetService Fiber optic",
+    "raw_name": "InternetService_Fiber optic",
+    "importance": 0.3472
+  },
+  {
+    "feature": "PaymentMethod Bank transfer (automatic)",
+    "raw_name": "PaymentMethod_Bank transfer (automatic)",
+    "importance": 0.3432
+  },
+  {
+    "feature": "TechSupport No",
+    "raw_name": "TechSupport_No",
+    "importance": 0.329
+  },
+  {
+    "feature": "InternetService DSL",
+    "raw_name": "InternetService_DSL",
+    "importance": 0.3117
+  },
+  {
+    "feature": "TechSupport Yes",
+    "raw_name": "TechSupport_Yes",
+    "importance": 0.2935
+  },
+  {
+    "feature": "OnlineSecurity No",
+    "raw_name": "OnlineSecurity_No",
+    "importance": 0.2777
+  },
+  {
+    "feature": "PaperlessBilling No",
+    "raw_name": "PaperlessBilling_No",
+    "importance": 0.266
+  },
+  {
+    "feature": "Contract One year",
+    "raw_name": "Contract_One year",
+    "importance": 0.2447
+  },
+  {
+    "feature": "OnlineSecurity Yes",
+    "raw_name": "OnlineSecurity_Yes",
+    "importance": 0.2423
+  }
+]
